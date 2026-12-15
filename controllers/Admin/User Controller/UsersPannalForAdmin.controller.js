@@ -89,27 +89,45 @@ const getUserDetailsForAdmin = async (req, res) => {
   }
 };
 
+
+
 const getUserAllAddressForAdmin = async (req, res) => {
   const { userId } = req.params;
+
   if (!userId) {
-    return res.status(404).json({ success: false, message: "user not found." });
+    return res.status(400).json({
+      success: false,
+      message: "User ID is required.",
+    });
   }
 
   try {
-    // 1 Get User Details deom DB :
-    console.time("addressQuery");
-    const userAddress = await AddressModel.find({ userId: userId })
-      .select("AdressIs fullAdress LandMark")
-      .lean();
-    console.timeEnd("addressQuery");
-    return res.status(200).json({ succes: true, address: userAddress });
+    const userAddresses = await AddressModel.find({ userId });
+
+    if (userAddresses.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: "User Address Not Found.",
+        data: [],
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "User addresses fetched successfully.",
+      data: userAddresses,
+    });
+
   } catch (error) {
     return res.status(500).json({
-      succes: false,
-      message: "some thing went wrong to find adde=ress . ",
+      success: false,
+      message: error.message || "Something went wrong!",
     });
   }
 };
+
+
+
 
 module.exports = {
   getAllUserForAdmin,
