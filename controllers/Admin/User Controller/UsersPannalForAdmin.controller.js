@@ -89,8 +89,6 @@ const getUserDetailsForAdmin = async (req, res) => {
   }
 };
 
-
-
 const getUserAllAddressForAdmin = async (req, res) => {
   const { userId } = req.params;
 
@@ -128,8 +126,7 @@ const getUserAllAddressForAdmin = async (req, res) => {
 
 
 
-
-module.exports = {
+module.exports = {  
   getAllUserForAdmin,
   getUserDetailsForAdmin,
   getUserAllAddressForAdmin,
