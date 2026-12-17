@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const dns = require("dns");
+const { configureCartWishlistTtlIndexes } = require("../utils/cartWishlistTtl.js");
 
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
@@ -13,6 +14,7 @@ mongoose.connection.on("disconnected", () => {
 
 const connectDB = async () => {
   await mongoose.connect(process.env.MONGODB_URL);
+  await configureCartWishlistTtlIndexes();
   console.log("MongoDB connected successfully");
 };
 

@@ -28,13 +28,6 @@ const AddToWishListSchema = new mongoose.Schema(
   },
 );
 
-// Automatically delete after 15 days
-AddToWishListSchema.index(
-  { createdAt: 1 },
-  { expireAfterSeconds: 60 * 60 * 24 * 15 },
-);
-
-
 // Prevent duplicate wishlist entries for the same user and product
 AddToWishListSchema.index({ userId: 1, productId: 1 }, { unique: true });
 
