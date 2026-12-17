@@ -27,7 +27,7 @@ const AddToCartShema = new mongoose.Schema(
 
 AddToCartShema.index(
   { createdAt: 1 },
-  { expireAfterSeconds: 60 * 60 * 24 * 15 },
+  { expireAfterSeconds: 60 * 2 },
 );
 
 AddToCartShema.index({ userId: 1, productId: 1 }, { unique: true });
