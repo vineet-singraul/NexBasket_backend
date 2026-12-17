@@ -3,8 +3,8 @@ const AddToCartModel = require("../models/product_model/common/addToCart.model.j
 const AddToWishListModel = require("../models/product_model/common/addToWishlist.model.js");
 
 const indexes = [
-  { model: AddToCartModel, expireAfterSeconds: 120 },
-  { model: AddToWishListModel, expireAfterSeconds: 120 },
+  { model: AddToCartModel, expireAfterSeconds: 60 * 60 * 24 * 15 },
+  { model: AddToWishListModel, expireAfterSeconds: 60 * 60 * 24 * 15 },
 ];
 
 const ensureTtlIndex = async (model, expireAfterSeconds) => {
