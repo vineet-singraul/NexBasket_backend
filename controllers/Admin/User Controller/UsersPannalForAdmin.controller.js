@@ -115,7 +115,6 @@ const getUserAllAddressForAdmin = async (req, res) => {
       message: "User addresses fetched successfully.",
       data: userAddresses,
     });
-
   } catch (error) {
     return res.status(500).json({
       success: false,
@@ -124,10 +123,55 @@ const getUserAllAddressForAdmin = async (req, res) => {
   }
 };
 
+const getUserCardsDetailsForAdmin = async (req, res) => {
+  try {
+    // 1. Admin check (id token se, params se nahi)
+    const isAdmin = await UserModel.exists({ _id: req.user.id, role: "admin" });
+    if (!isAdmin) {
+      return res.status(403).json({ success: false, message: "Aap admin nahi ho" });
+    }
 
+    // 2. India time ke hisaab se current year aur month
+    const nowIST = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+    const year = nowIST.getUTCFullYear();
+    const currentMonth = nowIST.getUTCMonth() + 1;
 
-module.exports = {  
+    // 3. Dono query ek saath
+    const [totalUsers, result] = await Promise.all([
+      UserModel.countDocuments({ role: "user" }),
+      UserModel.aggregate([
+        {
+          $match: {
+            role: "user",
+            createdAt: { $gte: new Date(`${year}-01-01T00:00:00+05:30`) },
+          },
+        },
+        {
+          $group: {
+            _id: { $month: { date: "$createdAt", timezone: "Asia/Kolkata" } },
+            count: { $sum: 1 },
+          },
+        },
+      ]),
+    ]);
+
+    // 4. January se current month tak, khali month = 0
+    const chart = Array.from(
+      { length: currentMonth },
+      (_, i) => result.find((r) => r._id === i + 1)?.count || 0
+    );
+
+    // 5. Response
+    return res.status(200).json({ success: true, data: { totalUsers, chart } });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+module.exports = {
   getAllUserForAdmin,
   getUserDetailsForAdmin,
   getUserAllAddressForAdmin,
+  getUserCardsDetailsForAdmin,
 };
