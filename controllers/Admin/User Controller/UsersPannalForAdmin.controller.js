@@ -3,6 +3,7 @@ const UserWishListModel = require("../../../models/product_model/common/addToWis
 const productBaseModel = require("../../../models/product_model/common/productBase.model.js");
 const ProductIamgeModel = require("../../../models/product_model/common/productImage.model.js");
 const AddressModel = require("../../../models/product_model/common/adresses.model.js");
+const UserCartItemModel = require("../../../models/product_model/common/addToCart.model.js");
 
 const getAllUserForAdmin = async (req, res) => {
   try {
@@ -128,7 +129,9 @@ const getUserCardsDetailsForAdmin = async (req, res) => {
     // 1. Admin check (id token se, params se nahi)
     const isAdmin = await UserModel.exists({ _id: req.user.id, role: "admin" });
     if (!isAdmin) {
-      return res.status(403).json({ success: false, message: "Aap admin nahi ho" });
+      return res
+        .status(403)
+        .json({ success: false, message: "Aap admin nahi ho" });
     }
 
     // 2. India time ke hisaab se current year aur month
@@ -158,7 +161,7 @@ const getUserCardsDetailsForAdmin = async (req, res) => {
     // 4. January se current month tak, khali month = 0
     const chart = Array.from(
       { length: currentMonth },
-      (_, i) => result.find((r) => r._id === i + 1)?.count || 0
+      (_, i) => result.find((r) => r._id === i + 1)?.count || 0,
     );
 
     // 5. Response
@@ -169,9 +172,68 @@ const getUserCardsDetailsForAdmin = async (req, res) => {
   }
 };
 
+const getUserCardsListDetailsForAdmin = async (req, res) => {
+  try {
+    const isAdmin = await UserModel.exists({
+      _id: req.user.id,
+      role: "admin",
+    });
+    if (!isAdmin) {
+      return res
+        .status(403)
+        .json({ success: false, message: "Please Loggin As Admin." });
+    }
+
+    const nowIST = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+    const year = nowIST.getUTCFullYear();
+    const currentMonth = nowIST.getUTCMonth() + 1;
+    const startOfYear = new Date(`${year}-01-01T00:00:00+05:30`);
+
+    // Helper Growth Char for Any Model :
+    const getMonthlyChart = async (Model) => {
+      const result = await Model.aggregate([
+        { $match: { createdAt: { $gte: startOfYear } } },
+        {
+          $group: {
+            _id: {
+              $month: { date: "$createdAt", timezone: "Asia/Kolkata" },
+            },
+            count: { $sum: 1 },
+          },
+        },
+      ]);
+
+      return Array.from(
+        { length: currentMonth },
+        (_, i) => result.find((item) => item._id === i + 1)?.count || 0,
+      );
+    };
+
+    const [wishlistCount, wishlistGrowingChart, cartCount, cartGrowingChart] =
+      await Promise.all([
+        UserWishListModel.countDocuments(),
+        getMonthlyChart(UserWishListModel),
+        UserCartItemModel.countDocuments(),
+        getMonthlyChart(UserCartItemModel),
+      ]);
+
+    return res.status(200).json({
+      success: true,
+      message: "Data found successfully",
+      wishlistCount,
+      wishlistGrowingChart,
+      cartCount,
+      cartGrowingChart,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
 module.exports = {
   getAllUserForAdmin,
   getUserDetailsForAdmin,
   getUserAllAddressForAdmin,
   getUserCardsDetailsForAdmin,
+  getUserCardsListDetailsForAdmin,
 };

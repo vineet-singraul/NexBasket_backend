@@ -4,6 +4,7 @@ const {
   getUserDetailsForAdmin,
   getUserAllAddressForAdmin,
   getUserCardsDetailsForAdmin,
+  getUserCardsListDetailsForAdmin,
 } = require("../../controllers/Admin/User Controller/UsersPannalForAdmin.controller.js");
 const { protect } = require("../../middlewares/auth.middleware.js");
 const router = express.Router();
@@ -15,6 +16,11 @@ router.get(
   "/getUserCardsDetailsForAdmin",
   protect,
   getUserCardsDetailsForAdmin,
+);
+router.get(
+  "/getUserCardsListDetailsForAdmin",
+  protect,
+  getUserCardsListDetailsForAdmin,
 );
 
 module.exports = router
