@@ -38,7 +38,7 @@ const productImageSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
-
+    
     isPrimary: {
       type: Boolean,
       default: false,

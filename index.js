@@ -78,6 +78,10 @@ app.use("/api/AdminFillter", AdminFillter);
 app.use("/api/AdminPannalInOwnerDetails", AdminPannalInOwnerDetails);
 app.use("/api/AdminPannalInUsersDetails", AdminPannalInUsersDetails);
 
+const healthRoutes = require("./routes/Server Monitor routes/health.routes.js");
+
+app.use("/api/health", healthRoutes);
+
 app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) {
     return res.status(400).json({ success: false, message: err.message });
