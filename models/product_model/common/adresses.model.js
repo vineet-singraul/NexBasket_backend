@@ -28,6 +28,8 @@ const AdressSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+AdressSchema.index({ userId: 1 });
+
 const Adresses = mongoose.model("Adresses", AdressSchema);
 
 module.exports = Adresses;

@@ -7,19 +7,19 @@ const UserCartItemModel = require("../../../models/product_model/common/addToCar
 
 const getAllUserForAdmin = async (req, res) => {
   try {
-    // Default value zaroor do, warna NaN aayega
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
+    const page = Math.max(parseInt(req.query.page) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit) || 10, 1), 100);
     const skip = (page - 1) * limit;
 
     const filter = { role: "user", isVerified: true };
 
     const [users, totalUsers] = await Promise.all([
       UserModel.find(filter)
-        .select("-password") // password hata diya
+        .select("fullName email mobile role isVerified createdAt")
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(limit),
+        .limit(limit)
+        .lean(),
       UserModel.countDocuments(filter),
     ]);
 
@@ -53,24 +53,26 @@ const getUserDetailsForAdmin = async (req, res) => {
   }
 
   try {
-    // 1. Sirf productId chahiye, baaki fields mat lao
     const userWishlists = await UserWishListModel.find({ userId: userId })
       .select("productId")
       .lean();
 
-    // map only product Id ?
     const productIds = userWishlists.map((w) => w.productId);
 
-    // 2. Products aur images ek saath, parallel mein (sirf 2 queries)
-    console.time("queries");
+    if (productIds.length === 0) {
+      return res.status(200).json({ success: true, data: [] });
+    }
+
     const [products, images] = await Promise.all([
-      productBaseModel.find({ _id: { $in: productIds } }).lean(),
+      productBaseModel
+        .find({ _id: { $in: productIds } })
+        .select("title slug pricing inventory status")
+        .lean(),
       ProductIamgeModel.find({ productId: { $in: productIds } })
         .select("productId imageUrl -_id")
         .lean(),
     ]);
 
-    // 3. Images ko productId ke hisaab se group karo (memory mein, fast)
     const imagesByProduct = {};
     for (const img of images) {
       const key = img.productId.toString();
@@ -101,7 +103,7 @@ const getUserAllAddressForAdmin = async (req, res) => {
   }
 
   try {
-    const userAddresses = await AddressModel.find({ userId });
+    const userAddresses = await AddressModel.find({ userId }).lean();
 
     if (userAddresses.length === 0) {
       return res.status(200).json({
@@ -126,20 +128,10 @@ const getUserAllAddressForAdmin = async (req, res) => {
 
 const getUserCardsDetailsForAdmin = async (req, res) => {
   try {
-    // 1. Admin check (id token se, params se nahi)
-    const isAdmin = await UserModel.exists({ _id: req.user.id, role: "admin" });
-    if (!isAdmin) {
-      return res
-        .status(403)
-        .json({ success: false, message: "Aap admin nahi ho" });
-    }
-
-    // 2. India time ke hisaab se current year aur month
     const nowIST = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
     const year = nowIST.getUTCFullYear();
     const currentMonth = nowIST.getUTCMonth() + 1;
 
-    // 3. Dono query ek saath
     const [totalUsers, result] = await Promise.all([
       UserModel.countDocuments({ role: "user" }),
       UserModel.aggregate([
@@ -174,16 +166,6 @@ const getUserCardsDetailsForAdmin = async (req, res) => {
 
 const getUserCardsListDetailsForAdmin = async (req, res) => {
   try {
-    const isAdmin = await UserModel.exists({
-      _id: req.user.id,
-      role: "admin",
-    });
-    if (!isAdmin) {
-      return res
-        .status(403)
-        .json({ success: false, message: "Please Loggin As Admin." });
-    }
-
     const nowIST = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
     const year = nowIST.getUTCFullYear();
     const currentMonth = nowIST.getUTCMonth() + 1;

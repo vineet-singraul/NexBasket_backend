@@ -95,9 +95,13 @@ app.use((err, req, res, next) => {
   next();
 });
 
-server.listen(PORT, () => {
-  connectDB().catch((err) =>
-    console.error("MongoDB connection error:", err.message),
-  );
-  console.log(`Server is running on port ${PORT}`);
-}); 
+connectDB()
+  .then(() => {
+    server.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error("MongoDB connection error:", err.message);
+    process.exit(1);
+  });

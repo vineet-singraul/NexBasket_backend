@@ -13,7 +13,10 @@ mongoose.connection.on("disconnected", () => {
 });
 
 const connectDB = async () => {
-  await mongoose.connect(process.env.MONGODB_URL);
+  await mongoose.connect(process.env.MONGODB_URL, {
+    maxPoolSize: 20,
+    serverSelectionTimeoutMS: 10000,
+  });
   await configureCartWishlistTtlIndexes();
   console.log("MongoDB connected successfully");
 };

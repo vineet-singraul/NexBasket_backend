@@ -30,6 +30,7 @@ const AddToWishListSchema = new mongoose.Schema(
 
 // Prevent duplicate wishlist entries for the same user and product
 AddToWishListSchema.index({ userId: 1, productId: 1 }, { unique: true });
+AddToWishListSchema.index({ userId: 1, createdAt: -1 });
 
 const AddToWishList = mongoose.model("AddToWishList", AddToWishListSchema);
 

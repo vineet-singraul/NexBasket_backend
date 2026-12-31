@@ -26,6 +26,7 @@ const AddToCartShema = new mongoose.Schema(
 );
 
 AddToCartShema.index({ userId: 1, productId: 1 }, { unique: true });
+AddToCartShema.index({ userId: 1, createdAt: -1 });
 
 const AddToCart = mongoose.model("AddToCart", AddToCartShema);
 
